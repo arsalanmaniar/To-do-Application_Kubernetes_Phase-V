@@ -1,0 +1,19 @@
+apiVersion: dapr.io/v1alpha1
+kind: Component
+metadata:
+  name: pubsub-kafka
+  namespace: todo-chatbot
+spec:
+  type: pubsub.kafka
+  version: v1
+  metadata:
+  - name: brokers
+    value: "todo-chatbot-kafka:9092"
+  - name: consumerGroup
+    value: "todo-chatbot-group"
+  - name: clientID
+    value: "todo-chatbot"
+  - name: authRequired
+    value: "false"
+  - name: initialOffset
+    value: "newest"

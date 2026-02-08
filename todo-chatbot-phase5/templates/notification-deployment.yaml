@@ -1,0 +1,91 @@
+{{- if .Values.notification.enabled }}
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: {{ include "todo-chatbot-phase5.notification.fullname" . }}
+  labels:
+    {{- include "todo-chatbot-phase5.notification.labels" . | nindent 4 }}
+spec:
+  replicas: {{ .Values.notification.replicaCount }}
+  selector:
+    matchLabels:
+      {{- include "todo-chatbot-phase5.notification.selectorLabels" . | nindent 6 }}
+  template:
+    metadata:
+      annotations:
+        dapr.io/enabled: "true"
+        dapr.io/app-id: "{{ .Release.Name }}-notification"
+        dapr.io/app-port: "{{ .Values.notification.service.port }}"
+        dapr.io/config: {{ .Values.dapr.globalConfig }}
+        dapr.io/log-as-json: "{{ .Values.dapr.logAsJSON }}"
+        {{- with .Values.notification.podAnnotations }}
+        {{- toYaml . | nindent 8 }}
+        {{- end }}
+      labels:
+        {{- include "todo-chatbot-phase5.notification.selectorLabels" . | nindent 8 }}
+    spec:
+      {{- with .Values.notification.imagePullSecrets }}
+      imagePullSecrets:
+        {{- toYaml . | nindent 8 }}
+      {{- end }}
+      serviceAccountName: {{ include "todo-chatbot-phase5.serviceAccountName" . }}
+      securityContext:
+        {{- toYaml .Values.notification.podSecurityContext | nindent 8 }}
+      containers:
+        - name: {{ .Chart.Name }}-notification
+          securityContext:
+            {{- toYaml .Values.notification.securityContext | nindent 12 }}
+          image: "{{ .Values.notification.image.repository }}:{{ .Values.notification.image.tag | default .Chart.AppVersion }}"
+          imagePullPolicy: {{ .Values.notification.image.pullPolicy }}
+          ports:
+            - name: http
+              containerPort: {{ .Values.notification.service.port }}
+              protocol: TCP
+          env:
+            - name: DATABASE_URL
+              value: {{ .Values.env.DATABASE_URL }}
+            - name: KAFKA_BROKER
+              value: {{ .Values.env.KAFKA_BROKER }}
+            - name: DAPR_HTTP_PORT
+              value: {{ .Values.env.DAPR_HTTP_PORT }}
+            - name: DAPR_GRPC_PORT
+              value: {{ .Values.env.DAPR_GRPC_PORT }}
+          livenessProbe:
+            httpGet:
+              path: /health
+              port: http
+          readinessProbe:
+            httpGet:
+              path: /ready
+              port: http
+          resources:
+            {{- toYaml .Values.notification.resources | nindent 12 }}
+      {{- with .Values.notification.nodeSelector }}
+      nodeSelector:
+        {{- toYaml . | nindent 8 }}
+      {{- end }}
+      {{- with .Values.notification.affinity }}
+      affinity:
+        {{- toYaml . | nindent 8 }}
+      {{- end }}
+      {{- with .Values.notification.tolerations }}
+      tolerations:
+        {{- toYaml . | nindent 8 }}
+      {{- end }}
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: {{ include "todo-chatbot-phase5.notification.fullname" . }}
+  labels:
+    {{- include "todo-chatbot-phase5.notification.labels" . | nindent 4 }}
+spec:
+  type: {{ .Values.notification.service.type }}
+  ports:
+    - port: {{ .Values.notification.service.port }}
+      targetPort: http
+      protocol: TCP
+      name: http
+  selector:
+    {{- include "todo-chatbot-phase5.notification.selectorLabels" . | nindent 4 }}
+{{- end }}

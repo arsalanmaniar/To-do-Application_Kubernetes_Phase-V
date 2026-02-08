@@ -1,0 +1,20 @@
+Thank you for installing {{ .Chart.Name }}.
+
+Your release is named {{ .Release.Name }}.
+
+To learn more about the release, try:
+
+  $ helm status {{ .Release.Name }}
+  $ helm get all {{ .Release.Name }}
+
+Services:
+- Backend: {{ include "todo-chatbot-phase5.backend.fullname" . }}.{{ .Values.global.namespace }}.svc.cluster.local:{{ .Values.backend.service.port }}
+- Frontend: {{ include "todo-chatbot-phase5.frontend.fullname" . }}.{{ .Values.global.namespace }}.svc.cluster.local:{{ .Values.frontend.service.port }}
+- Notification: {{ include "todo-chatbot-phase5.notification.fullname" . }}.{{ .Values.global.namespace }}.svc.cluster.local:{{ .Values.notification.service.port }}
+- Recurring Task: {{ include "todo-chatbot-phase5.recurringTask.fullname" . }}.{{ .Values.global.namespace }}.svc.cluster.local:{{ .Values.recurringTask.service.port }}
+
+Dapr Components:
+- Kafka Pub/Sub: {{ .Release.Name }}-pubsub-kafka
+- PostgreSQL State Store: {{ .Release.Name }}-state-postgresql
+- Kubernetes Secrets: {{ .Release.Name }}-secrets
+- Dapr Jobs: {{ .Release.Name }}-jobs
